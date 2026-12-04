@@ -1,5 +1,6 @@
 import pygame
 import sys
+import json
 
 
 WIDTH = 768
@@ -104,6 +105,12 @@ class Chain():
             return
         self.rect = self.image.get_rect(center=self.pos)
         screen.blit(self.image, self.pos)
+        
+
+class Level():
+
+    def __init__(self, screen_res):
+        self.screen_res = screen_res
         
 
 def main():
