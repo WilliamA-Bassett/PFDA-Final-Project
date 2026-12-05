@@ -109,12 +109,11 @@ class Chain():
 
 class Level():
 
-    def __init__(self, screen_res):
-        self.screen_res = screen_res
+    def __init__(self):
         self.tiles = []
 
     def load_level(self, level):
-        with open(f"level_{level}.json", "r") as file:
+        with open(f"levels\level_{level}.json", "r") as file:
             data = json.load(file)
 
         for row_idx, row in enumerate(data["tiles"]):
@@ -122,6 +121,14 @@ class Level():
                 if tile_id == 1:
                     wall = Wall((col_idx * TILESIZE, row_idx * TILESIZE))
                     self.tiles.append(wall)
+
+    def wall_collision(self, player):
+        for tile in self.tiles:
+            tile.check_collision(player)
+    
+    def draw(self, surface):
+        for tile in self.tiles:
+            tile.draw(surface)
 
 
 def main():
@@ -138,6 +145,9 @@ def main():
 
     collectable = Collectable((96, 96))
     wall = Wall((WIDTH//2, HEIGHT//2))
+
+    level = Level()
+    level.load_level(1)
 
     while True:
         turnbuffer = False
@@ -174,8 +184,8 @@ def main():
 
         collectable.check_collision(player)
         collectable.draw(screen)
-        wall.check_collision(player)
-        wall.draw(screen)
+        level.wall_collision(player)
+        level.draw(screen)
 
         pygame.display.flip()
         clock.tick(8)
