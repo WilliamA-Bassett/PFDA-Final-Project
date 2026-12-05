@@ -111,7 +111,18 @@ class Level():
 
     def __init__(self, screen_res):
         self.screen_res = screen_res
-        
+        self.tiles = []
+
+    def load_level(self, level):
+        with open(f"level_{level}.json", "r") as file:
+            data = json.load(file)
+
+        for row_idx, row in enumerate(data["tiles"]):
+            for col_idx, tile_id in enumerate(row):
+                if tile_id == 1:
+                    wall = Wall((col_idx * TILESIZE, row_idx * TILESIZE))
+                    self.tiles.append(wall)
+
 
 def main():
     pygame.init()
