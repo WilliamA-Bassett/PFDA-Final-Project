@@ -18,6 +18,7 @@ class Player():
         self.rect = self.image.get_rect(center=pos)
         self.direction = pygame.Vector2(1,0).rotate(0)
         self.angle = 0
+        self.turnbuffer = False
         self.chain_length = chain_length + 1
         self.chains = []
 
@@ -158,13 +159,12 @@ def main():
     is_fullscreen = False
 
     player = Player((WIDTH//4, HEIGHT//2), 1)
-    turnbuffer = False
 
     level = Level()
     level.load_level(1)
 
     while True:
-        turnbuffer = False
+        player.turnbuffer = False
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit()
@@ -178,18 +178,18 @@ def main():
                     else:
                         screen = pygame.display.set_mode(resolution, pygame.SCALED)
                 
-                if event.key == pygame.K_UP and player.angle != 270 and not turnbuffer:
+                if event.key == pygame.K_UP and player.angle != 270 and not player.turnbuffer:
                     player.angle = 90
-                    turnbuffer = True
-                if event.key == pygame.K_DOWN and player.angle != 90 and not turnbuffer:
+                    player.turnbuffer = True
+                if event.key == pygame.K_DOWN and player.angle != 90 and not player.turnbuffer:
                     player.angle = 270
-                    turnbuffer = True
-                if event.key == pygame.K_LEFT and player.angle != 0 and not turnbuffer:
+                    player.turnbuffer = True
+                if event.key == pygame.K_LEFT and player.angle != 0 and not player.turnbuffer:
                     player.angle = 180
-                    turnbuffer = True
-                if event.key == pygame.K_RIGHT and player.angle != 180 and not turnbuffer:
+                    player.turnbuffer = True
+                if event.key == pygame.K_RIGHT and player.angle != 180 and not player.turnbuffer:
                     player.angle = 0
-                    turnbuffer = True
+                    player.turnbuffer = True
                 
         black = pygame.Color(0, 0, 0)
         screen.fill(black)
