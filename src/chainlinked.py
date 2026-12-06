@@ -7,7 +7,6 @@ WIDTH = 768
 HEIGHT = 704
 TILESIZE = 32
 OFFSET = 64
-STATE = 0
 
 
 class Player():
@@ -158,12 +157,12 @@ def main():
     resolution = (WIDTH, HEIGHT)
     screen = pygame.display.set_mode(resolution, pygame.SCALED)
     is_fullscreen = False
-
-    player = Player((WIDTH//4, HEIGHT//2), 1)
-
     level_id = 1
+
+    player = Player((0,0), 1)
     level = Level()
-    level.load_level(level_id)
+
+    state = 1
 
     while True:
         black = pygame.Color(0, 0, 0)
@@ -174,20 +173,20 @@ def main():
             if event.type == pygame.QUIT:
                 pygame.quit()
                 sys.exit()
+            elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    is_fullscreen = not is_fullscreen
+                    if is_fullscreen:
+                        screen = pygame.display.set_mode(
+                            resolution, pygame.SCALED | pygame.FULLSCREEN)
+                    else:
+                        screen = pygame.display.set_mode(resolution, pygame.SCALED)
 
-        match STATE:
+        match state:
             case 0:
                 player.turnbuffer = False
                 for event in events:
                     if event.type == pygame.KEYDOWN:
-                        if event.key == pygame.K_ESCAPE:
-                            is_fullscreen = not is_fullscreen
-                            if is_fullscreen:
-                                screen = pygame.display.set_mode(
-                                    resolution, pygame.SCALED | pygame.FULLSCREEN)
-                            else:
-                                screen = pygame.display.set_mode(resolution, pygame.SCALED)
-                        
                         if event.key == pygame.K_UP and player.angle != 270 and not player.turnbuffer:
                             player.angle = 90
                             player.turnbuffer = True
@@ -207,8 +206,22 @@ def main():
                 level.update_collect(player)
                 level.draw(screen)
 
-                pygame.display.flip()
-                clock.tick(8)
+            case 1:
+                screen.blit(pygame.image.load("graphics\spr_ball_placeholder.png").convert_alpha(), (0,0))
+
+                for event in events:
+                    if event.type == pygame.KEYDOWN:
+                        if event.key == pygame.K_SPACE:
+                            state = 2
+
+            case 2:
+                player.pos = (WIDTH//4, HEIGHT//2)
+                level.load_level(level_id)
+                state = 0
+
+        pygame.display.flip()
+        clock.tick(8)
+
 
 
 if __name__ == "__main__":
