@@ -249,6 +249,7 @@ def main():
             case 2:
                 wait_count = wait_count + 1
                 if wait_count > 8:
+                    level.tiles = []
                     level.collect_positions = []
                     level.load_level(level_id)
                     player = Player((level.start_x, level.start_y), 0)
