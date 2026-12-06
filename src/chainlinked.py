@@ -120,6 +120,7 @@ class Level():
         self.collectable = Collectable((0,0))
         self.start_x = 0
         self.start_y = 0
+        self.start_angle = 0
 
     def load_level(self, level):
         with open(f"levels\level_{level}.json", "r") as file:
@@ -136,6 +137,7 @@ class Level():
 
         self.start_x = data["start"][0] * TILESIZE
         self.start_y = (data["start"][1] * TILESIZE) + OFFSET
+        self.start_angle = data["start_angle"]
 
     def wall_collision(self, player):
         for tile in self.tiles:
@@ -232,6 +234,7 @@ def main():
                 if player.win:
                     wait_count = wait_count + 1
                     if wait_count > 32:
+                        level_id = level_id + 1
                         wait_count = 0
                         state = 2
 
@@ -246,8 +249,10 @@ def main():
             case 2:
                 wait_count = wait_count + 1
                 if wait_count > 8:
+                    level.collect_positions = []
                     level.load_level(level_id)
                     player = Player((level.start_x, level.start_y), 0)
+                    player.angle = level.start_angle
                     level.collect_counter = 0
                     wait_count = 0
                     state = 0
