@@ -19,15 +19,17 @@ class Player():
         self.direction = pygame.Vector2(1,0).rotate(0)
         self.angle = 0
         self.turnbuffer = False
+        self.dead = False
         self.chain_length = chain_length + 1
         self.chains = []
 
     def draw(self, screen):
-        self.image = pygame.transform.rotate(self.image_default, self.angle)
-        self.direction = pygame.Vector2(1,0).rotate(-(self.angle))
-        self.pos += self.direction * TILESIZE
-        self.rect = self.image.get_rect(center=self.pos)
-        screen.blit(self.image, self.pos)
+        if self.dead == False:
+            self.image = pygame.transform.rotate(self.image_default, self.angle)
+            self.direction = pygame.Vector2(1,0).rotate(-(self.angle))
+            self.pos += self.direction * TILESIZE
+            self.rect = self.image.get_rect(center=self.pos)
+            screen.blit(self.image, self.pos)
 
         chain = Chain(self.pos, self.chain_length, self.angle)
         self.chains.insert(0, chain)
@@ -38,7 +40,7 @@ class Player():
 
     def _update_chains(self):
         for idx, chain in enumerate(self.chains):
-            chain.update()
+            chain.update(self)
             if idx != 0:
                 chain.check_collision(self)
             if chain.dead:
@@ -72,8 +74,7 @@ class Wall():
 
     def check_collision(self, player):
         if self.rect.colliderect(player.rect):
-            pygame.quit()
-            sys.exit()
+            player.dead = True
 
     def draw(self, screen):
         self.rect = self.image.get_rect(center=self.pos)
@@ -90,16 +91,16 @@ class Chain():
         self.life = life
         self.dead = False
 
-    def update(self):
-        if self.life != 0:
-            self.life = self.life - 1
-        else:
-            self.dead = True
+    def update(self, player):
+        if player.dead == False:
+            if self.life != 0:
+                self.life = self.life - 1
+            else:
+                self.dead = True
 
     def check_collision(self, player):
         if self.rect.colliderect(player.rect):
-            pygame.quit()
-            sys.exit()
+            player.dead = True
 
     def draw(self, screen):
         if self.dead:
@@ -163,6 +164,8 @@ def main():
     level = Level()
 
     state = 1
+    wait_count = 0
+    lives = 5
 
     while True:
         black = pygame.Color(0, 0, 0)
@@ -206,6 +209,17 @@ def main():
                 level.update_collect(player)
                 level.draw(screen)
 
+                if player.dead:
+                    wait_count = wait_count + 1
+                    if wait_count > 8:
+                        lives = lives - 1
+                        if lives == 0:
+                            pygame.quit()
+                            sys.exit()
+                        else:
+                            wait_count = 0
+                            state = 2
+
             case 1:
                 screen.blit(pygame.image.load("graphics\spr_ball_placeholder.png").convert_alpha(), (0,0))
 
@@ -215,9 +229,13 @@ def main():
                             state = 2
 
             case 2:
-                player.pos = (WIDTH//4, HEIGHT//2)
-                level.load_level(level_id)
-                state = 0
+                wait_count = wait_count + 1
+                if wait_count > 8:
+                    player = Player((WIDTH//4, HEIGHT//2), 0)
+                    level.load_level(level_id)
+                    level.collect_counter = 0
+                    wait_count = 0
+                    state = 0
 
         pygame.display.flip()
         clock.tick(8)
