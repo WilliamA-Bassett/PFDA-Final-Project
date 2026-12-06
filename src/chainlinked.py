@@ -17,17 +17,18 @@ class Player():
         self.image = self.image_default
         self.rect = self.image.get_rect(center=pos)
         self.direction = pygame.Vector2(1,0).rotate(0)
+        self.angle = 0
         self.chain_length = chain_length + 1
         self.chains = []
 
-    def draw(self, angle, screen):
-        self.image = pygame.transform.rotate(self.image_default, angle)
-        self.direction = pygame.Vector2(1,0).rotate(-(angle))
+    def draw(self, screen):
+        self.image = pygame.transform.rotate(self.image_default, self.angle)
+        self.direction = pygame.Vector2(1,0).rotate(-(self.angle))
         self.pos += self.direction * TILESIZE
         self.rect = self.image.get_rect(center=self.pos)
         screen.blit(self.image, self.pos)
 
-        chain = Chain(self.pos, self.chain_length, angle)
+        chain = Chain(self.pos, self.chain_length, self.angle)
         self.chains.insert(0, chain)
         self._update_chains()
         for idx, chain in enumerate(self.chains):
@@ -157,7 +158,6 @@ def main():
     is_fullscreen = False
 
     player = Player((WIDTH//4, HEIGHT//2), 1)
-    angle = 0
     turnbuffer = False
 
     level = Level()
@@ -178,23 +178,23 @@ def main():
                     else:
                         screen = pygame.display.set_mode(resolution, pygame.SCALED)
                 
-                if event.key == pygame.K_UP and angle != 270 and not turnbuffer:
-                    angle = 90
+                if event.key == pygame.K_UP and player.angle != 270 and not turnbuffer:
+                    player.angle = 90
                     turnbuffer = True
-                if event.key == pygame.K_DOWN and angle != 90 and not turnbuffer:
-                    angle = 270
+                if event.key == pygame.K_DOWN and player.angle != 90 and not turnbuffer:
+                    player.angle = 270
                     turnbuffer = True
-                if event.key == pygame.K_LEFT and angle != 0 and not turnbuffer:
-                    angle = 180
+                if event.key == pygame.K_LEFT and player.angle != 0 and not turnbuffer:
+                    player.angle = 180
                     turnbuffer = True
-                if event.key == pygame.K_RIGHT and angle != 180 and not turnbuffer:
-                    angle = 0
+                if event.key == pygame.K_RIGHT and player.angle != 180 and not turnbuffer:
+                    player.angle = 0
                     turnbuffer = True
                 
         black = pygame.Color(0, 0, 0)
         screen.fill(black)
 
-        player.draw(angle, screen)
+        player.draw(screen)
 
         level.wall_collision(player)
         level.update_collect(player)
