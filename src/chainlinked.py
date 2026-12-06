@@ -4,8 +4,9 @@ import json
 
 
 WIDTH = 768
-HEIGHT = 640
+HEIGHT = 704
 TILESIZE = 32
+OFFSET = 64
 
 
 class Player():
@@ -48,16 +49,14 @@ class Collectable():
         self.pos = pygame.Vector2(pos)
         self.image = pygame.image.load(sprite_path).convert_alpha()
         self.rect = self.image.get_rect(center=pos)
-        self.dead = False
+        self.collected = False
     
     def check_collision(self, player):
         if self.rect.colliderect(player.rect):
             player.chain_length = player.chain_length + 1
-            self.dead = True
+            self.collected = True
 
     def draw(self, screen):
-        if self.dead:
-            return
         self.rect = self.image.get_rect(center=self.pos)
         screen.blit(self.image, self.pos)
 
@@ -111,6 +110,9 @@ class Level():
 
     def __init__(self):
         self.tiles = []
+        self.collect_positions = []
+        self.collect_counter = 0
+        self.collectable = Collectable((0,0))
 
     def load_level(self, level):
         with open(f"levels\level_{level}.json", "r") as file:
@@ -119,16 +121,31 @@ class Level():
         for row_idx, row in enumerate(data["tiles"]):
             for col_idx, tile_id in enumerate(row):
                 if tile_id == 1:
-                    wall = Wall((col_idx * TILESIZE, row_idx * TILESIZE))
+                    wall = Wall((col_idx * TILESIZE, (row_idx * TILESIZE) + OFFSET))
                     self.tiles.append(wall)
+
+        for pos in data["collect_positions"]:
+            self.collect_positions.append(pos)
 
     def wall_collision(self, player):
         for tile in self.tiles:
             tile.check_collision(player)
+
+    def update_collect(self, player):
+        col_pos = self.collect_positions[self.collect_counter]
+        col_x = col_pos[0]
+        col_y = col_pos[1]
+        self.collectable = Collectable((col_x * TILESIZE, (col_y * TILESIZE) + OFFSET))
+
+        self.collectable.check_collision(player)
+        if self.collectable.collected == True:
+            self.collect_counter = self.collect_counter + 1
+            self.collectable.collected = False
     
     def draw(self, surface):
         for tile in self.tiles:
             tile.draw(surface)
+        self.collectable.draw(surface)
 
 
 def main():
@@ -139,12 +156,9 @@ def main():
     screen = pygame.display.set_mode(resolution, pygame.SCALED)
     is_fullscreen = False
 
-    player = Player((WIDTH//4, HEIGHT//2), 4)
+    player = Player((WIDTH//4, HEIGHT//2), 1)
     angle = 0
     turnbuffer = False
-
-    collectable = Collectable((96, 96))
-    wall = Wall((WIDTH//2, HEIGHT//2))
 
     level = Level()
     level.load_level(1)
@@ -182,9 +196,8 @@ def main():
 
         player.draw(angle, screen)
 
-        collectable.check_collision(player)
-        collectable.draw(screen)
         level.wall_collision(player)
+        level.update_collect(player)
         level.draw(screen)
 
         pygame.display.flip()
