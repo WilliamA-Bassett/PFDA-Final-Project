@@ -7,6 +7,7 @@ WIDTH = 768
 HEIGHT = 704
 TILESIZE = 32
 OFFSET = 64
+STATE = 0
 
 
 class Player():
@@ -160,48 +161,54 @@ def main():
 
     player = Player((WIDTH//4, HEIGHT//2), 1)
 
+    level_id = 1
     level = Level()
-    level.load_level(1)
+    level.load_level(level_id)
 
     while True:
-        player.turnbuffer = False
-        for event in pygame.event.get():
+        black = pygame.Color(0, 0, 0)
+        screen.fill(black)
+        events = pygame.event.get()
+
+        for event in events:
             if event.type == pygame.QUIT:
                 pygame.quit()
                 sys.exit()
-            elif event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_ESCAPE:
-                    is_fullscreen = not is_fullscreen
-                    if is_fullscreen:
-                        screen = pygame.display.set_mode(
-                            resolution, pygame.SCALED | pygame.FULLSCREEN)
-                    else:
-                        screen = pygame.display.set_mode(resolution, pygame.SCALED)
-                
-                if event.key == pygame.K_UP and player.angle != 270 and not player.turnbuffer:
-                    player.angle = 90
-                    player.turnbuffer = True
-                if event.key == pygame.K_DOWN and player.angle != 90 and not player.turnbuffer:
-                    player.angle = 270
-                    player.turnbuffer = True
-                if event.key == pygame.K_LEFT and player.angle != 0 and not player.turnbuffer:
-                    player.angle = 180
-                    player.turnbuffer = True
-                if event.key == pygame.K_RIGHT and player.angle != 180 and not player.turnbuffer:
-                    player.angle = 0
-                    player.turnbuffer = True
-                
-        black = pygame.Color(0, 0, 0)
-        screen.fill(black)
 
-        player.draw(screen)
+        match STATE:
+            case 0:
+                player.turnbuffer = False
+                for event in events:
+                    if event.type == pygame.KEYDOWN:
+                        if event.key == pygame.K_ESCAPE:
+                            is_fullscreen = not is_fullscreen
+                            if is_fullscreen:
+                                screen = pygame.display.set_mode(
+                                    resolution, pygame.SCALED | pygame.FULLSCREEN)
+                            else:
+                                screen = pygame.display.set_mode(resolution, pygame.SCALED)
+                        
+                        if event.key == pygame.K_UP and player.angle != 270 and not player.turnbuffer:
+                            player.angle = 90
+                            player.turnbuffer = True
+                        if event.key == pygame.K_DOWN and player.angle != 90 and not player.turnbuffer:
+                            player.angle = 270
+                            player.turnbuffer = True
+                        if event.key == pygame.K_LEFT and player.angle != 0 and not player.turnbuffer:
+                            player.angle = 180
+                            player.turnbuffer = True
+                        if event.key == pygame.K_RIGHT and player.angle != 180 and not player.turnbuffer:
+                            player.angle = 0
+                            player.turnbuffer = True
 
-        level.wall_collision(player)
-        level.update_collect(player)
-        level.draw(screen)
+                player.draw(screen)
 
-        pygame.display.flip()
-        clock.tick(8)
+                level.wall_collision(player)
+                level.update_collect(player)
+                level.draw(screen)
+
+                pygame.display.flip()
+                clock.tick(8)
 
 
 if __name__ == "__main__":
