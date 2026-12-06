@@ -20,6 +20,7 @@ class Player():
         self.angle = 0
         self.turnbuffer = False
         self.dead = False
+        self.win = False
         self.chain_length = chain_length + 1
         self.chains = []
 
@@ -27,7 +28,8 @@ class Player():
         if self.dead == False:
             self.image = pygame.transform.rotate(self.image_default, self.angle)
             self.direction = pygame.Vector2(1,0).rotate(-(self.angle))
-            self.pos += self.direction * TILESIZE
+            if self.win == False:
+                self.pos += self.direction * TILESIZE
             self.rect = self.image.get_rect(center=self.pos)
             screen.blit(self.image, self.pos)
 
@@ -92,14 +94,14 @@ class Chain():
         self.dead = False
 
     def update(self, player):
-        if player.dead == False:
+        if player.dead == False and player.win == False:
             if self.life != 0:
                 self.life = self.life - 1
             else:
                 self.dead = True
 
     def check_collision(self, player):
-        if self.rect.colliderect(player.rect):
+        if self.rect.colliderect(player.rect) and player.win == False:
             player.dead = True
 
     def draw(self, screen):
@@ -116,6 +118,8 @@ class Level():
         self.collect_positions = []
         self.collect_counter = 0
         self.collectable = Collectable((0,0))
+        self.start_x = 0
+        self.start_y = 0
 
     def load_level(self, level):
         with open(f"levels\level_{level}.json", "r") as file:
@@ -129,6 +133,9 @@ class Level():
 
         for pos in data["collect_positions"]:
             self.collect_positions.append(pos)
+
+        self.start_x = data["start"][0] * TILESIZE
+        self.start_y = (data["start"][1] * TILESIZE) + OFFSET
 
     def wall_collision(self, player):
         for tile in self.tiles:
@@ -144,6 +151,9 @@ class Level():
         if self.collectable.collected == True:
             self.collect_counter = self.collect_counter + 1
             self.collectable.collected = False
+
+        if self.collect_counter == 10:
+            player.win = True
     
     def draw(self, surface):
         for tile in self.tiles:
@@ -189,7 +199,7 @@ def main():
             case 0:
                 player.turnbuffer = False
                 for event in events:
-                    if event.type == pygame.KEYDOWN:
+                    if event.type == pygame.KEYDOWN and player.win == False:
                         if event.key == pygame.K_UP and player.angle != 270 and not player.turnbuffer:
                             player.angle = 90
                             player.turnbuffer = True
@@ -219,6 +229,11 @@ def main():
                         else:
                             wait_count = 0
                             state = 2
+                if player.win:
+                    wait_count = wait_count + 1
+                    if wait_count > 32:
+                        wait_count = 0
+                        state = 2
 
             case 1:
                 screen.blit(pygame.image.load("graphics\spr_ball_placeholder.png").convert_alpha(), (0,0))
@@ -231,8 +246,8 @@ def main():
             case 2:
                 wait_count = wait_count + 1
                 if wait_count > 8:
-                    player = Player((WIDTH//4, HEIGHT//2), 0)
                     level.load_level(level_id)
+                    player = Player((level.start_x, level.start_y), 0)
                     level.collect_counter = 0
                     wait_count = 0
                     state = 0
