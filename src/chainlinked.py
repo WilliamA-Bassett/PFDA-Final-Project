@@ -83,6 +83,27 @@ class Wall():
         screen.blit(self.image, self.pos)
 
 
+class Semiwall():
+
+    def __init__(self, pos, angle, sprite_path="graphics\spr_semiwall_placeholder.png"):
+        self.pos = pygame.Vector2(pos)
+        self.image_default = pygame.image.load(sprite_path).convert_alpha()
+        self.image = pygame.transform.rotate(self.image_default, angle)
+        self.angle = angle
+        self.rect = self.image.get_rect(center=pos)
+
+    def check_collision(self, player):
+        if self.rect.colliderect(player.rect) and (
+            (player.angle < 180 and self.angle == player.angle + 180) or 
+            (player.angle > 90 and self.angle == player.angle - 180)
+            ):
+            player.dead = True
+
+    def draw(self, screen):
+        self.rect = self.image.get_rect(center=self.pos)
+        screen.blit(self.image, self.pos)
+
+
 class Chain():
 
     def __init__(self, pos, life, angle, sprite_path="graphics\spr_chain_placeholder.png"):
@@ -131,6 +152,9 @@ class Level():
                 if tile_id == 1:
                     wall = Wall((col_idx * TILESIZE, (row_idx * TILESIZE) + OFFSET))
                     self.tiles.append(wall)
+                elif tile_id > 1 and tile_id < 6:
+                    semiwall = Semiwall((col_idx * TILESIZE, (row_idx * TILESIZE) + OFFSET), ((tile_id - 2) * 90))
+                    self.tiles.append(semiwall)
 
         for pos in data["collect_positions"]:
             self.collect_positions.append(pos)
