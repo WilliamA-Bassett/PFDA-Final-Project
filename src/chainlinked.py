@@ -239,7 +239,7 @@ def main():
 
     state = 1
     wait_count = 0
-    lives = 5
+    lives = 99
 
     while True:
         black = pygame.Color(0, 0, 0)
@@ -313,6 +313,12 @@ def main():
                 if wait_count > 8:
                     level.tiles = []
                     level.collect_positions = []
+                    level.portal_positions = [
+                        [],
+                        [],
+                        [],
+                        []
+                    ]
                     level.load_level(level_id)
                     player = Player((level.start_x, level.start_y), 0)
                     player.angle = level.start_angle
