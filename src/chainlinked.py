@@ -104,6 +104,30 @@ class Semiwall():
         screen.blit(self.image, self.pos)
 
 
+class Portal():
+
+    def __init__(self, pos1, pos2, sprite_path):
+        self.pos1 = pygame.Vector2(pos1)
+        self.pos2 = pygame.Vector2(pos2)
+        self.point1 = pos1
+        self.point2 = pos2
+        self.image = pygame.image.load(sprite_path).convert_alpha()
+        self.rect1 = self.image.get_rect(center=pos1)
+        self.rect2 = self.image.get_rect(center=pos2)
+
+    def check_collision(self, player):
+        if self.rect1.colliderect(player.rect):
+            player.pos = self.point2
+        if self.rect2.colliderect(player.rect):
+            player.pos = self.point1
+
+    def draw(self, screen):
+        self.rect1 = self.image.get_rect(center=self.pos1)
+        self.rect2 = self.image.get_rect(center=self.pos2)
+        screen.blit(self.image, self.pos1)
+        screen.blit(self.image, self.pos2)
+
+
 class Chain():
 
     def __init__(self, pos, life, angle, sprite_path="graphics\spr_chain_placeholder.png"):
@@ -137,6 +161,12 @@ class Level():
     def __init__(self):
         self.tiles = []
         self.collect_positions = []
+        self.portal_positions = [
+            [],
+            [],
+            [],
+            []
+        ]
         self.collect_counter = 0
         self.collectable = Collectable((0,0))
         self.start_x = 0
@@ -155,6 +185,14 @@ class Level():
                 elif tile_id > 1 and tile_id < 6:
                     semiwall = Semiwall((col_idx * TILESIZE, (row_idx * TILESIZE) + OFFSET), ((tile_id - 2) * 90))
                     self.tiles.append(semiwall)
+                elif tile_id > 5 and tile_id < 10:
+                    portal_id = tile_id - 6
+                    self.portal_positions[portal_id].append((col_idx * TILESIZE, (row_idx * TILESIZE) + OFFSET))
+
+        for idx, pos in enumerate(self.portal_positions):
+            if len(pos) != 0:
+                portal = Portal(pos[0], pos[1], f"graphics\spr_portal_{idx}_placeholder.png")
+                self.tiles.append(portal)
 
         for pos in data["collect_positions"]:
             self.collect_positions.append(pos)
@@ -163,7 +201,7 @@ class Level():
         self.start_y = (data["start"][1] * TILESIZE) + OFFSET
         self.start_angle = data["start_angle"]
 
-    def wall_collision(self, player):
+    def tile_collision(self, player):
         for tile in self.tiles:
             tile.check_collision(player)
 
@@ -241,7 +279,7 @@ def main():
 
                 player.draw(screen)
 
-                level.wall_collision(player)
+                level.tile_collision(player)
                 level.update_collect(player)
                 level.draw(screen)
 
