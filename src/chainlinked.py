@@ -320,26 +320,34 @@ def main():
                             state = 2
 
             case 2:
-                level_text = title_font.render(f"Level {level_id}", False, white)
-                level_rect = level_text.get_rect(center=(WIDTH//2, HEIGHT//2))
-                screen.blit(level_text, level_rect)
+                if level_id < 9:
+                    level_text = title_font.render(f"Level {level_id}", False, white)
+                    level_rect = level_text.get_rect(center=(WIDTH//2, HEIGHT//2))
+                    screen.blit(level_text, level_rect)
 
-                wait_count = wait_count + 1
-                if wait_count > 16:
-                    level.tiles = []
-                    level.collect_positions = []
-                    level.portal_positions = [
-                        [],
-                        [],
-                        [],
-                        []
-                    ]
-                    level.load_level(level_id)
-                    player = Player((level.start_x, level.start_y), 0)
-                    player.angle = level.start_angle
-                    level.collect_counter = 0
-                    wait_count = 0
-                    state = 0
+                    wait_count = wait_count + 1
+                    if wait_count > 16:
+                        level.tiles = []
+                        level.collect_positions = []
+                        level.portal_positions = [
+                            [],
+                            [],
+                            [],
+                            []
+                        ]
+                        level.load_level(level_id)
+                        player = Player((level.start_x, level.start_y), 0)
+                        player.angle = level.start_angle
+                        level.collect_counter = 0
+                        wait_count = 0
+                        state = 0
+                else:
+                    win_text = title_font.render("You Win!", False, white)
+                    win_rect = win_text.get_rect(center=(WIDTH//2, (HEIGHT//2) - 16))
+                    finaldeaths_text = font.render(f"Total Deaths: {deaths}", False, white)
+                    finaldeaths_rect = finaldeaths_text.get_rect(center=(WIDTH//2, (HEIGHT//2) + 16))
+                    screen.blit(win_text, win_rect)
+                    screen.blit(finaldeaths_text, finaldeaths_rect)
 
         pygame.display.flip()
         clock.tick(8)
