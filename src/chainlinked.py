@@ -232,7 +232,7 @@ def main():
     resolution = (WIDTH, HEIGHT)
     screen = pygame.display.set_mode(resolution, pygame.SCALED)
     is_fullscreen = False
-    level_id = 1
+    level_id = 8
     font = pygame.font.SysFont("ocraextended", 32)
     title_font = pygame.font.SysFont("ocraextended", 64)
 
