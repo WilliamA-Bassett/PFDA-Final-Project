@@ -11,7 +11,7 @@ OFFSET = 64
 
 class Player():
 
-    def __init__(self, pos, chain_length, sprite_path="graphics\spr_ball_placeholder.png"):
+    def __init__(self, pos, chain_length, sprite_path="graphics\spr_ball.png"):
         self.pos = pygame.Vector2(pos)
         self.image_default = pygame.image.load(sprite_path).convert_alpha()
         self.image = self.image_default
@@ -51,7 +51,7 @@ class Player():
 
 class Collectable():
 
-    def __init__(self, pos, sprite_path="graphics\spr_collect_placeholder.png"):
+    def __init__(self, pos, sprite_path="graphics\spr_collect.png"):
         self.pos = pygame.Vector2(pos)
         self.image = pygame.image.load(sprite_path).convert_alpha()
         self.rect = self.image.get_rect(center=pos)
@@ -69,7 +69,7 @@ class Collectable():
 
 class Wall():
 
-    def __init__(self, pos, sprite_path="graphics\spr_wall_placeholder.png"):
+    def __init__(self, pos, sprite_path="graphics\spr_wall.png"):
         self.pos = pygame.Vector2(pos)
         self.image = pygame.image.load(sprite_path).convert_alpha()
         self.rect = self.image.get_rect(center=pos)
@@ -82,10 +82,22 @@ class Wall():
         self.rect = self.image.get_rect(center=self.pos)
         screen.blit(self.image, self.pos)
 
+class BGTile():
+
+    def __init__(self, pos, sprite_path="graphics\spr_wall.png"):
+        self.pos = pygame.Vector2(pos)
+        self.image = pygame.image.load(sprite_path).convert_alpha()
+        self.image.set_alpha(50)
+        self.rect = self.image.get_rect(center=pos)
+
+    def draw(self, screen):
+        self.rect = self.image.get_rect(center=self.pos)
+        screen.blit(self.image, self.pos)
+
 
 class Semiwall():
 
-    def __init__(self, pos, angle, sprite_path="graphics\spr_semiwall_placeholder.png"):
+    def __init__(self, pos, angle, sprite_path="graphics\spr_semiwall.png"):
         self.pos = pygame.Vector2(pos)
         self.image_default = pygame.image.load(sprite_path).convert_alpha()
         self.image = pygame.transform.rotate(self.image_default, angle)
@@ -130,7 +142,7 @@ class Portal():
 
 class Chain():
 
-    def __init__(self, pos, life, angle, sprite_path="graphics\spr_chain_placeholder.png"):
+    def __init__(self, pos, life, angle, sprite_path="graphics\spr_chain.png"):
         self.pos = pygame.Vector2(pos)
         self.image = pygame.image.load(sprite_path).convert_alpha()
         self.image = pygame.transform.rotate(self.image, angle)
@@ -160,6 +172,7 @@ class Level():
 
     def __init__(self):
         self.tiles = []
+        self.tiles_bg = []
         self.collect_positions = []
         self.portal_positions = [
             [],
@@ -179,19 +192,26 @@ class Level():
 
         for row_idx, row in enumerate(data["tiles"]):
             for col_idx, tile_id in enumerate(row):
+                if tile_id == 0:
+                    bg = BGTile((col_idx * TILESIZE, (row_idx * TILESIZE) + OFFSET))
+                    self.tiles_bg.append(bg)
                 if tile_id == 1:
                     wall = Wall((col_idx * TILESIZE, (row_idx * TILESIZE) + OFFSET))
                     self.tiles.append(wall)
                 elif tile_id > 1 and tile_id < 6:
                     semiwall = Semiwall((col_idx * TILESIZE, (row_idx * TILESIZE) + OFFSET), ((tile_id - 2) * 90))
                     self.tiles.append(semiwall)
+                    bg = BGTile((col_idx * TILESIZE, (row_idx * TILESIZE) + OFFSET))
+                    self.tiles_bg.append(bg)
                 elif tile_id > 5 and tile_id < 10:
                     portal_id = tile_id - 6
                     self.portal_positions[portal_id].append((col_idx * TILESIZE, (row_idx * TILESIZE) + OFFSET))
+                    bg = BGTile((col_idx * TILESIZE, (row_idx * TILESIZE) + OFFSET))
+                    self.tiles_bg.append(bg)
 
         for idx, pos in enumerate(self.portal_positions):
             if len(pos) != 0:
-                portal = Portal(pos[0], pos[1], f"graphics\spr_portal_{idx}_placeholder.png")
+                portal = Portal(pos[0], pos[1], f"graphics\spr_portal_{idx}.png")
                 self.tiles.append(portal)
 
         for pos in data["collect_positions"]:
@@ -224,6 +244,10 @@ class Level():
             tile.draw(surface)
         self.collectable.draw(surface)
 
+    def draw_bg(self, surface):
+        for tile in self.tiles_bg:
+            tile.draw(surface)
+
 
 def main():
     pygame.init()
@@ -232,7 +256,7 @@ def main():
     resolution = (WIDTH, HEIGHT)
     screen = pygame.display.set_mode(resolution, pygame.SCALED)
     is_fullscreen = False
-    level_id = 8
+    level_id = 1
     font = pygame.font.SysFont("ocraextended", 32)
     title_font = pygame.font.SysFont("ocraextended", 64)
 
@@ -280,6 +304,7 @@ def main():
                             player.angle = 0
                             player.turnbuffer = True
 
+                level.draw_bg(screen)
                 player.draw(screen)
 
                 level.tile_collision(player)
@@ -328,6 +353,7 @@ def main():
                     wait_count = wait_count + 1
                     if wait_count > 16:
                         level.tiles = []
+                        level.tiles_bg = []
                         level.collect_positions = []
                         level.portal_positions = [
                             [],
@@ -343,9 +369,9 @@ def main():
                         state = 0
                 else:
                     win_text = title_font.render("You Win!", False, white)
-                    win_rect = win_text.get_rect(center=(WIDTH//2, (HEIGHT//2) - 16))
+                    win_rect = win_text.get_rect(center=(WIDTH//2, (HEIGHT//2) - 32))
                     finaldeaths_text = font.render(f"Total Deaths: {deaths}", False, white)
-                    finaldeaths_rect = finaldeaths_text.get_rect(center=(WIDTH//2, (HEIGHT//2) + 16))
+                    finaldeaths_rect = finaldeaths_text.get_rect(center=(WIDTH//2, (HEIGHT//2) + 32))
                     screen.blit(win_text, win_rect)
                     screen.blit(finaldeaths_text, finaldeaths_rect)
 
