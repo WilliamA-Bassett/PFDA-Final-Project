@@ -1,0 +1,9 @@
+Install pygame.ce using pip in the VSCode terminal
+
+- For Windows: type pip install pygame-ce
+
+- For MacOS/Linux: type pip3 install pygame-ce
+
+
+OPTIONAL: Have the "ocraextended" font installed in your computer, the intended font for the game. 
+- The game will still run, but Pygame will pull a default font if it can't find this one.
