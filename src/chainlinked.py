@@ -233,16 +233,19 @@ def main():
     screen = pygame.display.set_mode(resolution, pygame.SCALED)
     is_fullscreen = False
     level_id = 1
+    font = pygame.font.SysFont("ocraextended", 32)
+    title_font = pygame.font.SysFont("ocraextended", 64)
 
     player = Player((0,0), 1)
     level = Level()
 
     state = 1
     wait_count = 0
-    lives = 99
+    deaths = 0
 
     while True:
         black = pygame.Color(0, 0, 0)
+        white = pygame.Color(255, 255, 255)
         screen.fill(black)
         events = pygame.event.get()
 
@@ -283,16 +286,19 @@ def main():
                 level.update_collect(player)
                 level.draw(screen)
 
+                score_text = font.render(f"Chains: {level.collect_counter}/10", False, white)
+                score_rect = score_text.get_rect(center=(WIDTH//4, 32))
+                deaths_text = font.render(f"Deaths: {deaths}", False, white)
+                deaths_rect = deaths_text.get_rect(center=((WIDTH//4)*3, 32))
+                screen.blit(score_text, score_rect)
+                screen.blit(deaths_text, deaths_rect)
+
                 if player.dead:
                     wait_count = wait_count + 1
                     if wait_count > 8:
-                        lives = lives - 1
-                        if lives == 0:
-                            pygame.quit()
-                            sys.exit()
-                        else:
-                            wait_count = 0
-                            state = 2
+                        deaths = deaths + 1
+                        wait_count = 0
+                        state = 2
                 if player.win:
                     wait_count = wait_count + 1
                     if wait_count > 32:
@@ -301,7 +307,12 @@ def main():
                         state = 2
 
             case 1:
-                screen.blit(pygame.image.load("graphics\spr_ball_placeholder.png").convert_alpha(), (0,0))
+                title_text = title_font.render("CHAINLINKED", False, white)
+                title_rect = title_text.get_rect(center=(WIDTH//2, (HEIGHT//2) - 32))
+                press_text = font.render("Press SPACE to Start", False, white)
+                press_rect = press_text.get_rect(center=(WIDTH//2, (HEIGHT//2) + 32))
+                screen.blit(title_text, title_rect)
+                screen.blit(press_text, press_rect)
 
                 for event in events:
                     if event.type == pygame.KEYDOWN:
@@ -309,8 +320,12 @@ def main():
                             state = 2
 
             case 2:
+                level_text = title_font.render(f"Level {level_id}", False, white)
+                level_rect = level_text.get_rect(center=(WIDTH//2, HEIGHT//2))
+                screen.blit(level_text, level_rect)
+
                 wait_count = wait_count + 1
-                if wait_count > 8:
+                if wait_count > 16:
                     level.tiles = []
                     level.collect_positions = []
                     level.portal_positions = [
